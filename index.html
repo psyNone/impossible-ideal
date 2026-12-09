@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Impossible Ideal</title>
+<script src="rita.min.js"></script>
+<script src="grammar.js"></script>
+<style>
+  :root{ --paper:#f4f1ec; --ink:#2a2420; --muted:#9a918a; --line:#ddd6cd; --red:#8e1b14; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    min-height:100vh;display:flex;justify-content:center;align-items:flex-start;
+    padding:60px 32px;
+  }
+  .wrap{width:100%;max-width:1040px;display:grid;grid-template-columns:340px 1fr;gap:64px}
+  .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+
+  /* left : settings */
+  .top{display:flex;gap:18px;align-items:flex-end;margin-bottom:34px}
+  .face{width:120px;height:140px;border:1.5px solid var(--ink);background:#fbfaf7;flex:none}
+  .face svg{width:100%;height:100%;display:block}
+  .face .feat{transition:opacity .35s ease}
+  .namebox{flex:1}
+  .label{font-size:12px;color:var(--muted);letter-spacing:.05em;margin-bottom:6px}
+  input[type=text]{
+    width:100%;border:none;border-bottom:1.5px solid var(--ink);background:none;
+    font:inherit;font-size:18px;padding:4px 0;outline:none;color:var(--ink);
+  }
+  .pron{display:flex;gap:6px;margin-top:12px}
+  .pron button{
+    border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;
+    font:inherit;font-size:12px;color:var(--ink);cursor:pointer;
+  }
+  .pron button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  .trait{margin-bottom:22px}
+  .trait .row{display:flex;justify-content:space-between;align-items:baseline}
+  .trait .name{font-size:19px}
+  .trait .val{font-size:11px;color:var(--muted);letter-spacing:.05em}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:20px;background:none;margin-top:4px;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:1.5px;background:var(--ink)}
+  input[type=range]::-moz-range-track{height:1.5px;background:var(--ink)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:20px;border:1.5px solid var(--ink);border-radius:8px;
+    background:var(--paper);margin-top:-9px;
+  }
+  input[type=range]::-moz-range-thumb{width:12px;height:18px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper)}
+
+  /* right : portrait */
+  .head{font-size:13px;color:var(--muted);letter-spacing:.05em;margin-bottom:20px;display:flex;justify-content:space-between}
+  .count b{color:var(--ink);font-weight:600}
+  .count.hot b{color:var(--red)}
+  #card{
+    background:#fbfaf7;border:1px solid var(--line);padding:44px 46px 40px;min-height:380px;
+    display:flex;flex-direction:column;
+  }
+  #card .who{font-size:30px;margin-bottom:22px}
+  #portrait{font-size:21px;line-height:1.6;flex:1;transition:opacity .25s ease}
+  #portrait .contra{color:var(--red)}
+  #portrait .closing{display:block;margin-top:22px;font-style:italic}
+  #card .foot{margin-top:30px;font-size:11px;color:var(--muted);letter-spacing:.05em;display:flex;justify-content:space-between}
+
+  .actions{display:flex;gap:10px;margin-top:18px}
+  .actions button{
+    border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;
+    font:inherit;font-size:12px;color:var(--ink);cursor:pointer;
+  }
+  .actions button:hover{border-color:var(--ink)}
+  #rules{
+    display:none;margin-top:22px;padding:18px;background:#ece8e2;font-family:ui-monospace,Menlo,monospace;
+    font-size:11.5px;line-height:1.55;white-space:pre-wrap;max-height:360px;overflow:auto;
+  }
+  #rules.on{display:block}
+
+  @media (max-width:860px){ .wrap{grid-template-columns:1fr;gap:40px} }
+  @media print{
+    body{background:#fff;padding:0}
+    .left,.head,.actions,#rules{display:none !important}
+    .wrap{display:block}
+    #card{border:none;background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- settings -->
+  <div class="left">
+    <div class="top">
+      <div class="face" id="face">
+        <svg viewBox="0 0 120 140">
+          <!-- skin stays; features fade -->
+          <ellipse cx="60" cy="64" rx="27" ry="33" fill="#efe6dc" stroke="#2a2420" stroke-width="1.5"/>
+          <path d="M33 128c4-22 14-30 27-30s23 8 27 30" fill="none" stroke="#2a2420" stroke-width="1.5"/>
+          <g class="feat" id="f-hair"><path d="M32 60c-2-22 12-34 29-34 17 0 30 11 28 33-5-9-12-15-20-17-8 6-22 9-37 18z" fill="#3b2f28"/></g>
+          <g class="feat" id="f-brows"><path d="M44 56q6-3 11 0M65 56q6-3 11 0" fill="none" stroke="#2a2420" stroke-width="1.4" stroke-linecap="round"/></g>
+          <g class="feat" id="f-eyes"><circle cx="50" cy="63" r="1.9" fill="#2a2420"/><circle cx="70" cy="63" r="1.9" fill="#2a2420"/></g>
+          <g class="feat" id="f-nose"><path d="M60 66q-2 7 1 9" fill="none" stroke="#2a2420" stroke-width="1.2" stroke-linecap="round"/></g>
+          <g class="feat" id="f-mouth"><path d="M53 83q7 3 14 0" fill="none" stroke="#2a2420" stroke-width="1.4" stroke-linecap="round"/></g>
+          <g class="feat" id="f-mole"><circle cx="72" cy="76" r="0.9" fill="#2a2420"/></g>
+        </svg>
+      </div>
+      <div class="namebox">
+        <div class="label">NAME</div>
+        <input type="text" id="name" placeholder="Your partner" maxlength="24">
+        <div class="pron" id="pron">
+          <button data-p="he">he</button><button data-p="she">she</button><button data-p="they" class="on">they</button>
+        </div>
+      </div>
+    </div>
+    <div id="sliders"></div>
+  </div>
+
+  <!-- portrait -->
+  <div class="right">
+    <div class="head">
+      <span>SETTING FOR AI</span>
+      <span class="count" id="count"><b>0</b> contradictions</span>
+    </div>
+    <div id="card">
+      <div class="who serif" id="who">Your partner</div>
+      <div id="portrait" class="serif"></div>
+      <div class="foot"><span id="spec"></span><span id="date"></span></div>
+    </div>
+    <div class="actions">
+      <button id="again">generate again</button>
+      <button id="showRules">show rules</button>
+      <button id="print">print</button>
+    </div>
+    <div id="rules"></div>
+  </div>
+</div>
+
+<script>
+const LABELS = { obedience:"Obedience", independence:"Independence", affection:"Affection", jealousy:"Jealousy", disagreement:"Disagreement" };
+const settings = { obedience:50, independence:50, affection:50, jealousy:50, disagreement:50 };
+let pron = "they", lastKey = "", lastResult = null;
+
+const $ = id => document.getElementById(id);
+
+// build sliders
+TRAITS.forEach(t => {
+  const d = document.createElement("div");
+  d.className = "trait";
+  d.innerHTML = `<div class="row"><span class="name serif">${LABELS[t]}</span><span class="val" id="v-${t}">50 · mid</span></div>
+                 <input type="range" min="0" max="100" value="50" id="s-${t}">`;
+  $("sliders").appendChild(d);
+  d.querySelector("input").addEventListener("input", e => {
+    settings[t] = +e.target.value;
+    $("v-" + t).textContent = settings[t] + " · " + level(settings[t]);
+    update(false);
+  });
+});
+
+$("pron").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  pron = b.dataset.p;
+  document.querySelectorAll("#pron button").forEach(x => x.classList.toggle("on", x === b));
+  update(true);
+});
+$("name").addEventListener("input", () => update(true));
+$("again").addEventListener("click", () => update(true));
+$("showRules").addEventListener("click", () => {
+  $("rules").classList.toggle("on");
+  $("showRules").textContent = $("rules").classList.contains("on") ? "hide rules" : "show rules";
+});
+$("print").addEventListener("click", () => window.print());
+
+// the face empties the more you adjust, and faster when settings contradict
+function updateFace(contradictions){
+  const extreme = TRAITS.reduce((s,t) => s + Math.abs(settings[t]-50)/50, 0) / TRAITS.length;
+  const blank = Math.min(1, extreme*0.75 + contradictions*0.18);
+  // features disappear one by one, the smallest ones first
+  const order = ["f-mole","f-brows","f-nose","f-mouth","f-eyes","f-hair"];
+  order.forEach((id, i) => {
+    const start = i / order.length * 0.85;
+    const op = 1 - Math.max(0, Math.min(1, (blank - start) / 0.25));
+    $(id).style.opacity = op.toFixed(2);
+  });
+}
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function update(force){
+  const name = $("name").value;
+  const levels = TRAITS.map(t => level(settings[t])).join(",");
+  const key = levels + "|" + name + "|" + pron;
+  // text only changes when a setting crosses into another level
+  if (force || key !== lastKey){
+    lastKey = key;
+    lastResult = generate(RiTa, settings, name, pron);
+    render(lastResult, name);
+  }
+  updateFace(lastResult.contradictions);
+}
+
+function render(r, name){
+  const shown = (name || "").replace(/[|$()\[\]{}]/g,"").trim() || "Your partner";
+  $("who").textContent = shown;
+
+  $("portrait").style.opacity = 0;
+  setTimeout(() => {
+    const body = r.segments.filter(x => x.type !== "closing")
+      .map(x => x.type === "contradiction" ? `<span class="contra">${esc(x.text)}</span>` : esc(x.text)).join(" ");
+    const closing = r.segments.find(x => x.type === "closing").text;
+    $("portrait").innerHTML = body + `<span class="closing">${esc(closing)}</span>`;
+    $("portrait").style.opacity = 1;
+  }, 120);
+
+  $("count").innerHTML = `<b>${r.contradictions}</b> contradiction${r.contradictions === 1 ? "" : "s"}`;
+  $("count").classList.toggle("hot", r.contradictions > 0);
+  $("spec").textContent = TRAITS.map(t => LABELS[t].slice(0,3).toUpperCase() + " " + settings[t]).join("  ");
+  $("date").textContent = new Date().toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"});
+  $("rules").textContent = "// RiTa grammar built from the current settings\n" +
+    "// levels: " + TRAITS.map(t => t + "=" + r.levels[t]).join(", ") + "\n\n" +
+    JSON.stringify(r.rules, null, 2);
+}
+
+update(true);
+</script>
+</body>
+</html>
